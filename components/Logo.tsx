@@ -5,11 +5,13 @@ import React, { useState } from 'react';
 interface LogoProps {
   className?: string;
   size?: 'sm' | 'md' | 'lg';
+  // compact: shorter tagline on two lines, used in the navbar so it never crowds the menu
+  compact?: boolean;
 }
 
 // The logo image lives at  public/logo.png.
 // If that file is ever missing, the original gold emblem below is shown instead.
-export const Logo: React.FC<LogoProps> = ({ className = '', size = 'md' }) => {
+export const Logo: React.FC<LogoProps> = ({ className = '', size = 'md', compact = false }) => {
   const [logoMissing, setLogoMissing] = useState(false);
 
   const dimensions = {
@@ -52,12 +54,26 @@ export const Logo: React.FC<LogoProps> = ({ className = '', size = 'md' }) => {
         </div>
       )}
 
-      <div className="flex flex-col">
+      <div className="flex flex-col whitespace-nowrap">
         <span className="font-serif font-bold text-xl sm:text-2xl text-[#F9F4EE] tracking-wide leading-none flex items-center gap-1.5">
           Gulzameen
         </span>
-        <span className="text-[10px] sm:text-xs text-[#F9F4EE]/80 tracking-widest uppercase font-sans font-medium mt-0.5">
-          Balochistan Cultural Heritage
+        <span
+          className={
+            compact
+              ? 'text-[9px] text-[#F9F4EE]/80 tracking-[0.18em] uppercase font-sans font-medium mt-1 leading-tight'
+              : 'text-[10px] sm:text-xs text-[#F9F4EE]/80 tracking-widest uppercase font-sans font-medium mt-0.5'
+          }
+        >
+          {compact ? (
+            <>
+              Balochistan
+              <br />
+              Cultural Heritage
+            </>
+          ) : (
+            'Balochistan Cultural Heritage'
+          )}
         </span>
       </div>
     </div>
