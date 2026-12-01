@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { CulturalItem, RegionId, CategoryId } from '../lib/types';
 import { REGIONS } from '../lib/initialData';
@@ -53,6 +53,15 @@ export const RegionExplorer: React.FC<RegionExplorerProps> = ({
     useState<CategoryId | 'all' | 'saved'>('kissa');
 
   const [searchQuery, setSearchQuery] = useState('');
+
+  // NEW: the navbar search bar sends its text here
+  useEffect(() => {
+    const handler = (e: Event) => {
+      setSearchQuery(((e as CustomEvent<string>).detail || '').toString());
+    };
+    window.addEventListener('gz-search', handler);
+    return () => window.removeEventListener('gz-search', handler);
+  }, []);
   const [activeItemModal, setActiveItemModal] =
     useState<CulturalItem | null>(null);
 
@@ -600,13 +609,33 @@ export const RegionExplorer: React.FC<RegionExplorerProps> = ({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredItems.map((item) => {
+            <div>
+              {categories
+                .filter((c) => c.id !== 'saved')
+                .map((cat) => {
+                  const rowItems = filteredItems.filter(
+                    (i) => i.category === cat.id
+                  );
+                  if (rowItems.length === 0) return null;
+                  return (
+                    <div key={cat.id} className="mb-10">
+                      <div className="flex items-center justify-between mb-3">
+                        <h3 className="font-serif text-xl font-bold text-[#2D1E18]">
+                          {cat.name}
+                        </h3>
+                        {rowItems.length > 1 && (
+                          <span className="text-[11px] text-[#4A3B34] font-medium">
+                            Swipe / scroll →
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-4">
+              {rowItems.map((item) => {
                 const isBookmarked = bookmarkedIds.includes(item.id);
                 return (
                   <div
                     key={item.id}
-                    className="bg-[#FAF4EB] rounded-xl p-5 border border-[#2D1E18]/15 hover:border-[#A8452C] transition-all duration-300 flex flex-col justify-between group shadow-sm hover:shadow-md relative overflow-hidden"
+                    className="bg-[#FAF4EB] rounded-xl p-5 border border-[#2D1E18]/15 hover:border-[#A8452C] transition-all duration-300 flex flex-col justify-between group shadow-sm hover:shadow-md relative overflow-hidden shrink-0 w-[85%] sm:w-80 snap-start"
                   >
                     <div>
                       <div className="flex items-center justify-between mb-2">
@@ -793,6 +822,10 @@ export const RegionExplorer: React.FC<RegionExplorerProps> = ({
                   </div>
                 );
               })}
+                      </div>
+                    </div>
+                  );
+                })}
             </div>
           )}
         </div>

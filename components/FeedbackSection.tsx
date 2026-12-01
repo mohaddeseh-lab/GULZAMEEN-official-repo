@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { FeedbackData } from '../lib/types';
+import { isReservedName } from '../lib/reservedNames';
 import {MessageSquare,Star,Send,CheckCircle,Mail,User,} from 'lucide-react';
 
 interface FeedbackSectionProps {
@@ -19,11 +20,19 @@ export const FeedbackSection: React.FC<FeedbackSectionProps> = ({
   const [hoverRating, setHoverRating] = useState(0);
   const [suggestions, setSuggestions] = useState('');
   const [showToast, setShowToast] = useState(false);
+  // NEW: shown when someone tries to use a name reserved for the Gulzameen team
+  const [nameError, setNameError] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!name || !email || !suggestions) return;
+
+    // NEW: "admin" and other team names are reserved
+    if (isReservedName(name)) {
+      setNameError('This name is reserved for the Gulzameen team. Please use a different name.');
+      return;
+    }
 
     onAddFeedback({
       name,
@@ -92,11 +101,17 @@ export const FeedbackSection: React.FC<FeedbackSectionProps> = ({
         type="text"
         required
         value={name}
-        onChange={(e) => setName(e.target.value)}
+        onChange={(e) => {
+          setName(e.target.value);
+          setNameError('');
+        }}
         placeholder="e.g. Dr. Baloch / Jahan"
         className="w-full bg-white border border-[#1A100C]/20 rounded pl-9 pr-3 py-2.5 text-xs text-[#2B231F] focus:border-[#A8452C] focus:outline-none"
       />
     </div>
+    {nameError && (
+      <p className="mt-1.5 text-xs font-semibold text-rose-700">{nameError}</p>
+    )}
   </div>
 
   <div>

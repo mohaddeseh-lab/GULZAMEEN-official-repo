@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { QUIZ_QUESTIONS, WORD_SCRAMBLE_ITEMS } from '../lib/initialData';
 import {
   Gamepad2,
@@ -9,13 +9,8 @@ import {
   CheckCircle,
   XCircle,
   HelpCircle,
-  ArrowUp,
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
   Sparkles,
   Trophy,
-  Flag,
   Clock,
 } from 'lucide-react';
 
@@ -24,7 +19,7 @@ const GAME_SECONDS = 120;
 
 export const GamesSection: React.FC = () => {
   const [activeGameTab, setActiveGameTab] = useState<
-    'quiz' | 'scramble' | 'caravan'
+    'quiz' | 'scramble'
   >('quiz');
 
   // --- QUIZ GAME STATE ---
@@ -167,294 +162,6 @@ export const GamesSection: React.FC = () => {
     scrambleTimer,
   ]);
 
-  // --- CAMEL CARAVAN ADVENTURE GAME STATE (CANVAS) ---
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  const [caravanScore, setCaravanScore] = useState(0);
-  const [artifactsCollected, setArtifactsCollected] = useState(0);
-  const [caravanLives, setCaravanLives] = useState(3);
-  const [caravanGameOver, setCaravanGameOver] = useState(false);
-  const [caravanWon, setCaravanWon] = useState(false);
-  const [caravanPlaying, setCaravanPlaying] = useState(false);
-
-  const gameStateRef = useRef({
-    camel: { x: 50, y: 150, width: 34, height: 34, speed: 4 },
-    artifacts: [] as {
-      x: number;
-      y: number;
-      type: string;
-      symbol: string;
-      collected: boolean;
-    }[],
-    sandstorms: [] as {
-      x: number;
-      y: number;
-      radius: number;
-      speedX: number;
-      speedY: number;
-    }[],
-    keys: {
-      ArrowUp: false,
-      ArrowDown: false,
-      ArrowLeft: false,
-      ArrowRight: false,
-    },
-  });
-
-  const initCaravanGame = () => {
-    setCaravanScore(0);
-    setArtifactsCollected(0);
-    setCaravanLives(3);
-    setCaravanGameOver(false);
-    setCaravanWon(false);
-    setCaravanPlaying(true);
-
-    gameStateRef.current = {
-      camel: { x: 50, y: 150, width: 34, height: 34, speed: 4 },
-      artifacts: [
-        {
-          x: 180,
-          y: 80,
-          type: 'Suroz Lute',
-          symbol: '🎻',
-          collected: false,
-        },
-        {
-          x: 320,
-          y: 220,
-          type: 'Baloch Duch',
-          symbol: '✨',
-          collected: false,
-        },
-        {
-          x: 450,
-          y: 100,
-          type: 'Sajji Dish',
-          symbol: '🍖',
-          collected: false,
-        },
-        {
-          x: 580,
-          y: 200,
-          type: 'Golden Damboor',
-          symbol: '🪕',
-          collected: false,
-        },
-        {
-          x: 680,
-          y: 90,
-          type: 'Pashk Silk',
-          symbol: '👑',
-          collected: false,
-        },
-      ],
-      sandstorms: [
-        { x: 250, y: 180, radius: 20, speedX: 1.5, speedY: 1.2 },
-        { x: 400, y: 70, radius: 24, speedX: -1.2, speedY: 1.8 },
-        { x: 550, y: 220, radius: 18, speedX: 2.0, speedY: -1.5 },
-      ],
-      keys: {
-        ArrowUp: false,
-        ArrowDown: false,
-        ArrowLeft: false,
-        ArrowRight: false,
-      },
-    };
-  };
-
-  const moveCamel = (dir: 'up' | 'down' | 'left' | 'right') => {
-    const camel = gameStateRef.current.camel;
-    const canvas = canvasRef.current;
-
-    if (!canvas) return;
-
-    if (dir === 'up' && camel.y > 20) camel.y -= 15;
-    if (dir === 'down' && camel.y < canvas.height - 40) camel.y += 15;
-    if (dir === 'left' && camel.x > 20) camel.x -= 15;
-    if (dir === 'right' && camel.x < canvas.width - 40) camel.x += 15;
-  };
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (!caravanPlaying) return;
-
-      if (
-        ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)
-      ) {
-        e.preventDefault();
-
-        if (e.key === 'ArrowUp') moveCamel('up');
-        if (e.key === 'ArrowDown') moveCamel('down');
-        if (e.key === 'ArrowLeft') moveCamel('left');
-        if (e.key === 'ArrowRight') moveCamel('right');
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [caravanPlaying]);
-
-  useEffect(() => {
-    if (!caravanPlaying) return;
-
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animId: number;
-
-    const render = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Background Dunes Gradient
-      const duneGrad = ctx.createLinearGradient(
-        0,
-        0,
-        0,
-        canvas.height
-      );
-
-      duneGrad.addColorStop(0, '#2D1E18');
-      duneGrad.addColorStop(0.5, '#3A2A22');
-      duneGrad.addColorStop(1, '#1F1410');
-
-      ctx.fillStyle = duneGrad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // Decorative Sand Wave Curves
-      ctx.strokeStyle = '#D4AF37';
-      ctx.globalAlpha = 0.25;
-      ctx.lineWidth = 2;
-
-      ctx.beginPath();
-      ctx.moveTo(0, 100);
-      ctx.quadraticCurveTo(200, 60, 400, 110);
-      ctx.quadraticCurveTo(600, 160, 800, 90);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(0, 220);
-      ctx.quadraticCurveTo(250, 260, 500, 200);
-      ctx.quadraticCurveTo(650, 170, 800, 240);
-      ctx.stroke();
-
-      ctx.globalAlpha = 1.0;
-
-      const state = gameStateRef.current;
-      const camel = state.camel;
-
-      // Render Artifacts
-      let uncollected = 0;
-
-      state.artifacts.forEach((art) => {
-        if (!art.collected) {
-          uncollected++;
-
-          // Draw Artifact Glow
-          ctx.fillStyle = '#D4AF37';
-          ctx.beginPath();
-          ctx.arc(art.x, art.y, 14, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.font = '16px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(art.symbol, art.x, art.y);
-
-          // Check Collision with Camel
-          const dist = Math.hypot(
-            camel.x - art.x,
-            camel.y - art.y
-          );
-
-          if (dist < 28) {
-            art.collected = true;
-            setCaravanScore((prev) => prev + 100);
-            setArtifactsCollected((prev) => prev + 1);
-          }
-        }
-      });
-
-      if (uncollected === 0) {
-        setCaravanWon(true);
-        setCaravanPlaying(false);
-        return;
-      }
-
-      // Render Sandstorms & Move
-      state.sandstorms.forEach((storm) => {
-        storm.x += storm.speedX;
-        storm.y += storm.speedY;
-
-        if (storm.x < 30 || storm.x > canvas.width - 30) {
-          storm.speedX *= -1;
-        }
-
-        if (storm.y < 30 || storm.y > canvas.height - 30) {
-          storm.speedY *= -1;
-        }
-
-        // Draw Sandstorm Whirl
-        ctx.fillStyle = '#C85A32';
-        ctx.globalAlpha = 0.5;
-        ctx.beginPath();
-        ctx.arc(storm.x, storm.y, storm.radius, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = '#D4AF37';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        ctx.globalAlpha = 1.0;
-
-        // Collision Check with Camel
-        const dist = Math.hypot(
-          camel.x - storm.x,
-          camel.y - storm.y
-        );
-
-        if (dist < storm.radius + 14) {
-          // Hit Sandstorm!
-          storm.x = Math.random() * (canvas.width - 100) + 50;
-
-          // teleport storm away
-          setCaravanLives((prev) => {
-            const newLives = prev - 1;
-
-            if (newLives <= 0) {
-              setCaravanGameOver(true);
-              setCaravanPlaying(false);
-            }
-
-            return newLives;
-          });
-        }
-      });
-
-      // Render Camel Icon facing from left to right
-      ctx.save();
-      ctx.translate(camel.x, camel.y);
-      ctx.scale(-1, 1);
-      ctx.font = '28px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('🐪', 0, 0);
-      ctx.restore();
-
-      // Render Finish Landmark Flag
-      ctx.font = '22px sans-serif';
-      ctx.fillText('🏁', canvas.width - 40, canvas.height / 2);
-
-      animId = requestAnimationFrame(render);
-    };
-
-    animId = requestAnimationFrame(render);
-
-    return () => cancelAnimationFrame(animId);
-  }, [caravanPlaying]);
   
 return (
   <section
@@ -473,9 +180,8 @@ return (
         </h2>
 
         <p className="text-sm sm:text-base text-[#2B231F]/90">
-          Test your knowledge of Balochi folklore, solve 10-second timed
-          language scrambles, or lead a desert camel caravan across the dunes
-          to preserve sacred relics.
+          Test your knowledge of Balochi folklore and solve timed
+          language scrambles.
         </p>
       </div>
 
@@ -514,25 +220,6 @@ return (
             }`}
           />
           2. Word Scramble (10s)
-        </button>
-
-        <button
-          onClick={() => setActiveGameTab('caravan')}
-          className={`flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider transition-all duration-300 ${
-            activeGameTab === 'caravan'
-              ? 'bg-gradient-to-r from-[#D4AF37] via-[#F3E5AB] to-[#D4AF37] text-[#1A100C] shadow-md border border-[#FFF8DC]'
-              : 'bg-[#1A100C] text-[#F9F4EE] hover:bg-[#281C16] border border-[#D4AF37]/20'
-          }`}
-        >
-          <Flag
-            className={`w-4 h-4 ${
-              activeGameTab === 'caravan'
-                ? 'text-[#1A100C]'
-                : 'text-[#A8452C]'
-            }`}
-          />
-          3. <span className="inline-block transform -scale-x-100">🐪</span>{' '}
-          Camel Caravan Quest
         </button>
       </div>
 
@@ -862,161 +549,6 @@ return (
                   </button>
                 </div>
               )}
-            </div>
-          )}
-        </div>
-      )}
-
-      {activeGameTab === 'caravan' && (
-        <div className="max-w-4xl mx-auto bg-white rounded-2xl p-6 border border-[#1A100C]/15 shadow-md space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#1A100C]/15 text-xs font-bold text-[#1A100C]">
-            <div className="flex items-center gap-4">
-              <span>
-                <span className="inline-block transform -scale-x-100">
-                  🐪
-                </span>{' '}
-                Camel Caravan Quest
-              </span>
-
-              <span className="text-[#A8452C]">
-                Score: {caravanScore}
-              </span>
-
-              <span className="text-[#9A3B1B]">
-                Relics: {artifactsCollected} / 5
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1 text-rose-600">
-              <span>Stamina/Lives:</span> {'❤️'.repeat(caravanLives)}
-            </div>
-          </div>
-
-          <div className="relative w-full aspect-[16/8] max-h-[360px] bg-[#F9F4EE] rounded-xl overflow-hidden border border-[#1A100C]/15 flex items-center justify-center">
-            {!caravanPlaying && !caravanGameOver && !caravanWon && (
-              <div className="text-center p-6 space-y-3 z-20">
-                <div className="text-4xl">
-                  <span className="inline-block transform -scale-x-100">
-                    🐫
-                  </span>{' '}
-                  🏜️
-                </div>
-
-                <h3 className="font-serif text-2xl font-bold text-[#1A100C]">
-                  Camel Caravan Desert Quest
-                </h3>
-
-                <p className="text-xs text-[#2B231F]/90 max-w-md mx-auto">
-                  Navigate your camel caravan across golden dunes. Collect 5
-                  sacred Balochi cultural artifacts (Suroz, Silk Duch, Sajji)
-                  while dodging reddish sandstorms!
-                </p>
-
-                <button
-                  onClick={initCaravanGame}
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#A8452C] to-[#9A3B1B] text-white font-bold text-xs uppercase tracking-wider hover:shadow-md transition-all"
-                >
-                  Start Caravan Journey
-                </button>
-              </div>
-            )}
-
-            {caravanGameOver && (
-              <div className="text-center p-6 space-y-3 z-20 bg-white/95 w-full h-full flex flex-col items-center justify-center">
-                <div className="text-4xl">
-                  🌪️{' '}
-                  <span className="inline-block transform -scale-x-100">
-                    🐫
-                  </span>
-                </div>
-
-                <h3 className="font-serif text-2xl font-bold text-rose-600">
-                  Caught in the Sandstorm!
-                </h3>
-
-                <p className="text-xs text-[#2B231F]">
-                  Your caravan lost its way in the desert storm. Collected
-                  relics: {artifactsCollected}/5.
-                </p>
-
-                <button
-                  onClick={initCaravanGame}
-                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#1A100C] font-bold text-xs uppercase"
-                >
-                  Try Caravan Quest Again
-                </button>
-              </div>
-            )}
-
-            {caravanWon && (
-              <div className="text-center p-6 space-y-3 z-20 bg-white/95 w-full h-full flex flex-col items-center justify-center">
-                <Trophy className="w-12 h-12 text-[#D4AF37] mx-auto animate-bounce" />
-
-                <h3 className="font-serif text-2xl font-bold text-[#1A100C]">
-                  Caravan Reached the Oasis!
-                </h3>
-
-                <p className="text-xs text-[#2B231F]">
-                  You safely gathered all 5 cultural relics and preserved
-                  Balochi heritage! Score: {caravanScore}
-                </p>
-
-                <button
-                  onClick={initCaravanGame}
-                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#1A100C] font-bold text-xs uppercase"
-                >
-                  Play Again
-                </button>
-              </div>
-            )}
-
-            <canvas
-              ref={canvasRef}
-              width={760}
-              height={320}
-              className="w-full h-full object-contain"
-            />
-          </div>
-
-          {caravanPlaying && (
-            <div className="flex items-center justify-between pt-2">
-              <span className="text-[11px] text-[#2B231F]/80 font-medium">
-                Use Arrow Keys or buttons on right:
-              </span>
-
-              <div className="grid grid-cols-3 gap-1 w-32">
-                <div />
-
-                <button
-                  onClick={() => moveCamel('up')}
-                  className="p-2 rounded-lg bg-[#1A100C] text-[#D4AF37] flex items-center justify-center active:bg-[#A8452C] transition-colors"
-                >
-                  <ArrowUp className="w-4 h-4" />
-                </button>
-
-                <div />
-
-                <button
-                  onClick={() => moveCamel('left')}
-                  className="p-2 rounded-lg bg-[#1A100C] text-[#D4AF37] flex items-center justify-center active:bg-[#A8452C] transition-colors"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                </button>
-
-                <button
-                  onClick={() => moveCamel('down')}
-                  className="p-2 rounded-lg bg-[#1A100C] text-[#D4AF37] flex items-center justify-center active:bg-[#A8452C] transition-colors"
-                >
-                  <ArrowDown className="w-4 h-4" />
-                </button>
-
-                <button
-                  onClick={() => moveCamel('right')}
-                  className="p-2 rounded-lg bg-[#1A100C] text-[#D4AF37] flex items-center justify-center active:bg-[#A8452C] transition-colors"
-                >
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
             </div>
           )}
         </div>

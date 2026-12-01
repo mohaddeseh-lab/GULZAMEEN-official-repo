@@ -1,4 +1,5 @@
 import { supabaseAdmin } from '../../../lib/supabaseAdmin'
+import { isReservedName } from '../../../lib/reservedNames'
 
 const REGIONS = ['eastern', 'western', 'southern', 'all']
 const CATEGORIES = ['kissa', 'saoth', 'recipes', 'baloch_duch', 'bathal']
@@ -76,8 +77,13 @@ export async function POST(req) {
 
   if (body.type === 'contribution') {
     const title = clean(body.title, 150)
-    const description = clean(body.description, 3000)
+    // CHANGED: long stories are allowed (was 3000 characters, which cut stories in half)
+    const description = clean(body.description, 200000)
     if (!title || !description) return fail('Title and description are required')
+    // NEW: the name "admin" (and the team's names) can't be used by visitors
+    if (isReservedName(clean(body.contributorName, 100))) {
+      return fail('That name is reserved. Please choose a different name.')
+    }
     if (!REGIONS.includes(body.region)) return fail('Invalid region')
     if (!CATEGORIES.includes(body.category)) return fail('Invalid category')
 
@@ -137,6 +143,10 @@ export async function POST(req) {
       email: clean(body.email, 200),
       rating,
       suggestions: clean(body.suggestions, 2000),
+    }
+    // NEW: reserved names are not allowed in feedback either
+    if (isReservedName(feedback.name)) {
+      return fail('That name is reserved. Please choose a different name.')
     }
     const { error } = await supabaseAdmin.from('feedback').insert(feedback)
     if (error) return fail('Could not save', 500)

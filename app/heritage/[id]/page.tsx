@@ -49,7 +49,7 @@ export default async function HeritagePage({ params }: Props) {
 
         <HeritageDetailActions id={item.id} speech={`${item.title}. ${item.description}`} />
 
-        <p className="text-base text-[#4A3B34] leading-relaxed">{item.description}</p>
+        <p className="text-base text-[#4A3B34] leading-relaxed whitespace-pre-line">{item.description}</p>
 
         {item.translation && (
           <blockquote className="p-3 rounded-lg bg-white border-l-4 border-[#A8452C] text-sm text-[#2D1E18] italic">

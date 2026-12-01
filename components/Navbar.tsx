@@ -13,6 +13,7 @@ import {
   X,
   Sparkles,
   History,
+  Search,
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -22,6 +23,15 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ onOpenContributeModal }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [query, setQuery] = useState('');
+
+  // NEW: sends the search text to the Regions section and scrolls to it
+  const runSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    setMobileMenuOpen(false);
+    document.querySelector('#regions')?.scrollIntoView({ behavior: 'smooth' });
+    window.dispatchEvent(new CustomEvent('gz-search', { detail: query.trim() }));
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -97,6 +107,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContributeModal }) => {
           })}
         </nav>
 
+        <form
+          onSubmit={runSearch}
+          className="hidden md:flex items-center bg-[#281C16] rounded-full border border-[#D4AF37]/30 px-3 py-1.5"
+        >
+          <button type="submit" aria-label="Search" className="flex items-center">
+            <Search className="w-3.5 h-3.5 text-[#D4AF37]" />
+          </button>
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search heritage..."
+            aria-label="Search heritage"
+            className="bg-transparent text-xs text-[#F9F4EE] placeholder:text-[#F9F4EE]/50 outline-none ml-2 w-28 lg:w-36"
+          />
+        </form>
+
         <div className="hidden sm:flex items-center gap-3">
           {/* Cloud DB Connected section removed */}
 
@@ -134,6 +160,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContributeModal }) => {
 
       {mobileMenuOpen && (
         <div className="lg:hidden bg-[#1A100C] border-b-2 border-[#D4AF37] px-4 pt-4 pb-6 mt-3 space-y-3">
+          <form
+            onSubmit={runSearch}
+            className="flex items-center bg-[#281C16] rounded-lg border border-[#D4AF37]/30 px-3 py-2"
+          >
+            <Search className="w-4 h-4 text-[#D4AF37]" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search heritage..."
+              aria-label="Search heritage"
+              className="bg-transparent text-sm text-[#F9F4EE] placeholder:text-[#F9F4EE]/50 outline-none ml-2 w-full"
+            />
+          </form>
+
           <div className="grid grid-cols-2 gap-2">
             {navLinks.map((link) => {
               const Icon = link.icon;
