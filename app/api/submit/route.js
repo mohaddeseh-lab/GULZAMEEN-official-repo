@@ -1,5 +1,4 @@
 import { supabaseAdmin } from '../../../lib/supabaseAdmin'
-import { isReservedName } from '../../../lib/reservedNames'
 
 const REGIONS = ['eastern', 'western', 'southern', 'all']
 const CATEGORIES = ['kissa', 'saoth', 'recipes', 'baloch_duch', 'bathal']
@@ -21,8 +20,8 @@ function tooMany(ip) {
   return recent.length > 5
 }
 
-function clean(value, max) {
-  return typeof value === 'string' ? value.trim().slice(0, max) : ''
+function clean(value) {
+  return typeof value === 'string' ? value.trim() : ''
 }
 
 function fail(message, status = 400) {
@@ -76,21 +75,16 @@ export async function POST(req) {
   }
 
   if (body.type === 'contribution') {
-    const title = clean(body.title, 150)
-    // CHANGED: long stories are allowed (was 3000 characters, which cut stories in half)
-    const description = clean(body.description, 200000)
+    const title = clean(body.title)
+    const description = clean(body.description)
     if (!title || !description) return fail('Title and description are required')
-    // NEW: the name "admin" (and the team's names) can't be used by visitors
-    if (isReservedName(clean(body.contributorName, 100))) {
-      return fail('That name is reserved. Please choose a different name.')
-    }
     if (!REGIONS.includes(body.region)) return fail('Invalid region')
     if (!CATEGORIES.includes(body.category)) return fail('Invalid category')
 
     const row = {
       title,
       description,
-      contributor_name: clean(body.contributorName, 100) || 'Anonymous',
+      contributor_name: clean(body.contributorName) || 'Anonymous',
       region: body.region,
       category: body.category,
       status: 'pending',
@@ -105,7 +99,7 @@ export async function POST(req) {
       row.r2_key = body.r2Key
       row.mime_type = body.mimeType
       row.size_bytes = body.size
-      row.filename = clean(body.filename, 100)
+      row.filename = clean(body.filename).slice(0, 100)
     }
 
     const { data, error } = await supabaseAdmin
@@ -118,14 +112,14 @@ export async function POST(req) {
   }
 
   if (body.type === 'report') {
-    const reason = clean(body.reason, 200)
+    const reason = clean(body.reason)
     if (!reason) return fail('Reason is required')
 
     const row = {
       reason,
-      details: clean(body.details, 1000),
-      item_id: clean(body.itemId, 100),
-      item_title: clean(body.itemTitle, 150),
+      details: clean(body.details),
+      item_id: clean(body.itemId),
+      item_title: clean(body.itemTitle),
     }
     if (UUID_PATTERN.test(row.item_id)) row.file_id = row.item_id
 
@@ -139,14 +133,10 @@ export async function POST(req) {
     if (rating < 1 || rating > 5) return fail('Rating must be 1 to 5')
 
     const feedback = {
-      name: clean(body.name, 100),
-      email: clean(body.email, 200),
+      name: clean(body.name),
+      email: clean(body.email),
       rating,
-      suggestions: clean(body.suggestions, 2000),
-    }
-    // NEW: reserved names are not allowed in feedback either
-    if (isReservedName(feedback.name)) {
-      return fail('That name is reserved. Please choose a different name.')
+      suggestions: clean(body.suggestions),
     }
     const { error } = await supabaseAdmin.from('feedback').insert(feedback)
     if (error) return fail('Could not save', 500)

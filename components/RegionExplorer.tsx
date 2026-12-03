@@ -871,7 +871,7 @@ export const RegionExplorer: React.FC<RegionExplorerProps> = ({
                 {activeItemModal.balochiTitle}
               </div>
             )}
-            <p className="text-sm text-[#4A3B34] leading-relaxed">
+            <p className="text-sm text-[#4A3B34] leading-relaxed whitespace-pre-line">
               {activeItemModal.description}
             </p>
             {activeItemModal.details &&
