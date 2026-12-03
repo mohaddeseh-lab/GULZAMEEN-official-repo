@@ -147,4 +147,4 @@ export async function POST(req) {
   }
 
   return fail('Unknown type')
-}s
+}
