@@ -28,8 +28,6 @@ function fail(message, status = 400) {
   return Response.json({ error: message }, { status })
 }
 
-// NEW: sends the feedback to your inbox through Resend (https://resend.com).
-// Needs two secrets: RESEND_API_KEY and FEEDBACK_TO_EMAIL (your email address).
 async function emailFeedback({ name, email, rating, suggestions }) {
   const apiKey = process.env.RESEND_API_KEY
   const to = process.env.FEEDBACK_TO_EMAIL
@@ -107,7 +105,10 @@ export async function POST(req) {
       .insert(row)
       .select('id')
       .single()
-    if (error) return fail('Could not save', 500)
+    if (error) {
+      console.error('Supabase insert error:', error)
+      return fail(`Could not save: ${error.message}`, 500)
+    }
     return Response.json({ ok: true, id: data.id })
   }
 
@@ -124,7 +125,7 @@ export async function POST(req) {
     if (UUID_PATTERN.test(row.item_id)) row.file_id = row.item_id
 
     const { error } = await supabaseAdmin.from('reports').insert(row)
-    if (error) return fail('Could not save', 500)
+    if (error) return fail(`Could not save: ${error.message}`, 500)
     return Response.json({ ok: true })
   }
 
@@ -139,12 +140,11 @@ export async function POST(req) {
       suggestions: clean(body.suggestions),
     }
     const { error } = await supabaseAdmin.from('feedback').insert(feedback)
-    if (error) return fail('Could not save', 500)
+    if (error) return fail(`Could not save: ${error.message}`, 500)
 
-    // NEW: also email the feedback to the site owner. A failed email never fails the request.
     await emailFeedback(feedback)
     return Response.json({ ok: true })
   }
 
   return fail('Unknown type')
-}
+}s
