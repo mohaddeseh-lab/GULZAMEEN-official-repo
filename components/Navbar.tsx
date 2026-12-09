@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Logo } from './Logo';
 import {
   Compass,
   MapPin,
@@ -91,7 +90,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContributeModal }) => {
           onClick={(e) => handleNavClick(e, '#hero')}
           className="group flex items-center gap-3 shrink-0"
         >
-          <Logo compact />
+          <img
+            src="/logo.png"
+            alt="Gulzameen"
+            className="h-9 w-auto object-contain"
+          />
         </a>
 
         {/* Menu: only on wide screens (1280px and up) */}

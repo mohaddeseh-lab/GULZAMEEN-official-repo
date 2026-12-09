@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Logo } from './Logo';
+
  import { Camera, Link2, Mail, Heart, Sparkles } from 'lucide-react';
 
 export const Footer: React.FC = () => {
@@ -56,8 +56,11 @@ export const Footer: React.FC = () => {
 
           {/* Brand */}
           <div className="space-y-4 md:col-span-5">
-            <Logo size="lg" />
-
+            <img
+  src="/logo.png"
+  alt="Gulzameen"
+  className="h-12 w-auto object-contain"
+/>
             <p className="max-w-sm text-xs leading-relaxed text-[#F9F4EE]/80">
               Gulzameen is a digital archive and cultural platform dedicated
               to recording, preserving, and celebrating the oral epics, music,
