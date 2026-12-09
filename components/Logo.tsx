@@ -1,4 +1,4 @@
-'use client';
+{/*'use client';
 
 import React, { useState } from 'react';
 
@@ -78,4 +78,4 @@ export const Logo: React.FC<LogoProps> = ({ className = '', size = 'md', compact
       </div>
     </div>
   );
-};
+};*/}
