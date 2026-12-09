@@ -281,7 +281,7 @@ export default function Home() {
         statsCount={{
           stories: storiesCount,
           songs: songsCount,
-          patterns: patternsCount,
+          culturalElements: patternsCount,
           regions: 3,
         }}
       />
