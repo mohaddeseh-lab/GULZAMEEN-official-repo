@@ -675,7 +675,7 @@ return (
                                             <option value="saoth">Traditional Music (Saoth)</option>
                                             <option value="recipes">Traditional Recipes</option>
                                             <option value="baloch_duch">
-                                                Traditional Assets (Baloch Duch)
+                                                Cultural Elements
                                             </option>
                                             <option value="bathal">Proverbs / Sayings (Bathal)</option>
                                         </select>

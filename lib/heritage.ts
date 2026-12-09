@@ -62,6 +62,6 @@ export const CATEGORY_NAMES: Record<CategoryId, string> = {
   kissa: 'Folk Stories',
   saoth: 'Music',
   recipes: 'Recipes',
-  baloch_duch: 'Traditional Assets',
+  baloch_duch: 'Cultural Elements',
   bathal: 'Proverbs',
 };
