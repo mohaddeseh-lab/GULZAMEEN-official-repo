@@ -7,7 +7,8 @@ export const REGIONS: RegionInfo[] = [
     name: 'Eastern Balochistan',
     tagline: 'woven storytelling.',
     description:
-'Eastern Baloch traditions shaped by trade, and woven storytelling.',
+'Eastern Baloch traditions shaped by trade, and woven storytelling.This region represents the Baloch people from southeastern, eastern/central-eastern, and northwestern Pakistan.',
+
 
     highlights: [
       '',
@@ -28,7 +29,7 @@ export const REGIONS: RegionInfo[] = [
     name: 'Western Balochistan',
     tagline: 'Highland Customs',
     description:
-      'Highland plateau characterized by cool mountain breezes',
+      'Highland plateau characterized by cool mountain breezes. This region represents the Baloch people from Iranian Balochistan.',
     highlights: [
       '',
       '',
@@ -48,7 +49,7 @@ export const REGIONS: RegionInfo[] = [
     name: 'Southern Balochistan',
     tagline: 'Makran Coast & Palm Grove Rhythms',
     description:
-      'Stretching along the Arabian Sea and the lush Makran palm oases, celebrated for sea-faring folk chants, Gwadar market rhythms, and intricate Pashk dress embroidery.',
+      'Stretching along the Arabian Sea and the lush Makran palm oases, celebrated for sea-faring folk chants, Gwadar market rhythms, and intricate Pashk dress embroidery. This region represents the Baloch people from Pakistani Balochistan',
     highlights: [
       'Makran Coast Sea Shanties',
       'Dochaapi',

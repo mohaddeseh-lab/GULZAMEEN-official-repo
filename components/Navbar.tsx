@@ -20,8 +20,9 @@ interface NavbarProps {
 }
 
 // CHANGED (navbar layout fix):
+// - Enlarged logo to h-12 (48px) and added "GULZAMEEN" brand title beside it.
 // - Full menu only from 1280px wide (xl). Below that, a menu button is shown, so nothing is squeezed.
-// - Links never wrap onto two lines, and the logo never shrinks or gets covered by the menu.
+// - Links never wrap onto two lines, and the logo + brand title never shrink or get covered by the menu.
 // - Link icons appear from 1536px (2xl); the "Start Journey" button only on very wide screens.
 export const Navbar: React.FC<NavbarProps> = ({ onOpenContributeModal }) => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -80,11 +81,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContributeModal }) => {
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-[#1A100C] border-b-4 border-[#D4AF37] ${
-        isScrolled ? 'py-2 shadow-2xl' : 'py-3'
+        isScrolled ? 'py-2 shadow-2xl' : 'py-2.5'
       }`}
     >
-      <div className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-4">
-        {/* Logo: never shrinks, so the menu can never cover it */}
+      <div className="max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-3 2xl:gap-4">
+        {/* Logo + Brand Name: never shrinks, so the menu can never cover it */}
         <a
           href="#hero"
           onClick={(e) => handleNavClick(e, '#hero')}
@@ -93,8 +94,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContributeModal }) => {
           <img
             src="/logo.png"
             alt="Gulzameen"
-            className="h-9 w-auto object-contain"
+            className="h-11 sm:h-12 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
           />
+          <span className="font-serif text-xl sm:text-2xl font-bold tracking-[0.14em] uppercase text-[#F9F4EE] group-hover:text-[#D4AF37] transition-colors duration-200">
+            GULZAMEEN
+          </span>
         </a>
 
         {/* Menu: only on wide screens (1280px and up) */}
@@ -108,7 +112,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContributeModal }) => {
                   key={link.name}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
-                  className="flex items-center gap-1.5 px-2 2xl:px-3 py-1.5 rounded-full text-[11px] 2xl:text-xs uppercase tracking-wider font-semibold whitespace-nowrap text-[#F9F4EE]/90 hover:text-[#D4AF37] hover:bg-[#1A100C] transition-all duration-200"
+                  className="flex items-center gap-1.5 px-1.5 2xl:px-3 py-1.5 rounded-full text-[11px] 2xl:text-xs uppercase tracking-wider font-semibold whitespace-nowrap text-[#F9F4EE]/90 hover:text-[#D4AF37] hover:bg-[#1A100C] transition-all duration-200"
                 >
                   <Icon className="hidden 2xl:block w-3.5 h-3.5 text-[#A8452C]" />
                   {link.name}
@@ -119,7 +123,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContributeModal }) => {
         </nav>
 
         {/* Right side: search, Add Story, (Start Journey on very wide screens), menu button */}
-        <div className="ml-auto xl:ml-0 flex items-center gap-3 shrink-0">
+        <div className="ml-auto xl:ml-0 flex items-center gap-2.5 2xl:gap-3 shrink-0">
           <form
             onSubmit={runSearch}
             className="hidden md:flex items-center bg-[#281C16] rounded-full border border-[#D4AF37]/30 px-3 py-1.5"
@@ -132,7 +136,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContributeModal }) => {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search..."
               aria-label="Search heritage"
-              className="bg-transparent text-xs text-[#F9F4EE] placeholder:text-[#F9F4EE]/50 outline-none ml-2 w-28 xl:w-24 2xl:w-40"
+              className="bg-transparent text-xs text-[#F9F4EE] placeholder:text-[#F9F4EE]/50 outline-none ml-2 w-24 xl:w-20 2xl:w-40"
             />
           </form>
 
